@@ -529,157 +529,68 @@ body {
 
 <script>
 (function() {
-'use strict';
+    'use strict';
 
-/* ══════════════════════════════════════
-   STORAGE
-══════════════════════════════════════ */
-var STORE_KEY = 'danh-cho-em-v2';
-var PHOTO_KEY = 'danh-cho-em-photos-v2';
-var SONG_KEY  = 'danh-cho-em-songs-v2';
+    /* ══════════════════════════════════════
+       1. CẤU HÌNH & KHỞI TẠO
+    ══════════════════════════════════════ */
+    const firebaseConfig = {
+        apiKey: "ĐIỀN_API_KEY_CỦA_BẠN", 
+        projectId: "tenbatky-88000",
+        databaseURL: "https://tenbatky-88000-default-rtdb.asia-southeast1.firebasedatabase.app"
+    };
 
-var FALLBACK = {
-  name: 'Em Yêu',
-  tagline: 'Mỗi ngày bên em là một ngày anh thêm yêu cuộc sống này',
-  envFrom: 'Em Yêu Của Anh',
-  letter: 'Em ơi, mỗi ngày có em là mỗi ngày anh cảm thấy mình thật may mắn.\n\nNụ cười của em làm sáng cả ngày anh. Giọng cười ấy là âm thanh anh yêu nhất trên đời này.\n\nAnh yêu em không chỉ vì em xinh đẹp, mà vì trái tim em ấm áp và chân thật đến vậy. 🌸',
-  sig: 'Anh ❤️',
-  reasons: [
-    'Nụ cười của em làm sáng cả ngày anh ☀️',
-    'Trái tim em nhân hậu và ấm áp lắm 🌸',
-    'Em luôn khiến anh muốn trở thành người tốt hơn 💪',
-    'Giọng cười của em là âm thanh anh yêu nhất 🎶',
-    'Em là nhà của anh, dù ở đâu 🏡'
-  ],
-  promises: [
-    'Luôn ở bên em dù mưa hay nắng 🌦️',
-    'Yêu em thêm mỗi ngày, mãi mãi 💗',
-    'Nắm tay em đến khi tóc bạc 👴👵',
-    'Làm em cười mỗi ngày 😊'
-  ],
-  meter: '∞%',
-  meterLbl: 'Vô cực và vượt ra ngoài',
-  surprise: 'Anh yêu em nhiều lắm! 💕\nCảm ơn em đã là người tuyệt vời nhất trong cuộc đời anh.\nEm là tất cả của anh. 🌹',
-  password: '0102'
-};
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
 
-/* ══════════════════════════════════════
-   FIREBASE STORAGE (Thay thế LocalStorage)
-══════════════════════════════════════ */
-// 1. Cấu hình Firebase của bạn
-const firebaseConfig = {
-  // LƯU Ý: Bạn cần lấy apiKey trong phần Project Settings của Firebase Console và điền vào đây
-  apiKey: "ĐIỀN_API_KEY_CỦA_BẠN_VÀO_ĐÂY", 
-  projectId: "tenbatky-88000",
-  databaseURL: "https://tenbatky-88000-default-rtdb.asia-southeast1.firebasedatabase.app"
-};
+    const STORE_KEY = 'danh-cho-em-v2';
+    const PHOTO_KEY = 'danh-cho-em-photos-v2';
+    const SONG_KEY  = 'danh-cho-em-songs-v2';
 
-// 2. Khởi tạo Firebase
-if (!firebase.apps.length) {
-    firebase.initializeApp(firebaseConfig);
-}
-const db = firebase.database();
+    const FALLBACK = {
+        name: 'Em Yêu',
+        tagline: 'Mỗi ngày bên em là một ngày anh thêm yêu cuộc sống này',
+        envFrom: 'Em Yêu Của Anh',
+        letter: '...', sig: 'Anh ❤️',
+        reasons: ['Nụ cười của em làm sáng cả ngày anh ☀️', 'Trái tim em nhân hậu và ấm áp lắm 🌸'],
+        promises: ['Luôn ở bên em dù mưa hay nắng 🌦️'],
+        meter: '∞%', meterLbl: 'Vô cực', surprise: 'Anh yêu em nhiều lắm! 💕', password: '0102'
+    };
 
-var STORE_KEY = 'danh-cho-em-v2';
-var PHOTO_KEY = 'danh-cho-em-photos-v2';
-var SONG_KEY  = 'danh-cho-em-songs-v2';
+    // State dùng chung
+    window.S = Object.assign({}, FALLBACK);
+    window.photos = [];
+    window.songs = [];
 
-var FALLBACK = {
-  name: 'Em Yêu',
-  tagline: 'Mỗi ngày bên em là một ngày anh thêm yêu cuộc sống này',
-  envFrom: 'Em Yêu Của Anh',
-  letter: 'Em ơi, mỗi ngày có em là mỗi ngày anh cảm thấy mình thật may mắn.\n\nNụ cười của em làm sáng cả ngày anh. Giọng cười ấy là âm thanh anh yêu nhất trên đời này.\n\nAnh yêu em không chỉ vì em xinh đẹp, mà vì trái tim em ấm áp và chân thật đến vậy. 🌸',
-  sig: 'Anh ❤️',
-  reasons: [
-    'Nụ cười của em làm sáng cả ngày anh ☀️',
-    'Trái tim em nhân hậu và ấm áp lắm 🌸',
-    'Em luôn khiến anh muốn trở thành người tốt hơn 💪',
-    'Giọng cười của em là âm thanh anh yêu nhất 🎶',
-    'Em là nhà của anh, dù ở đâu 🏡'
-  ],
-  promises: [
-    'Luôn ở bên em dù mưa hay nắng 🌦️',
-    'Yêu em thêm mỗi ngày, mãi mãi 💗',
-    'Nắm tay em đến khi tóc bạc 👴👵',
-    'Làm em cười mỗi ngày 😊'
-  ],
-  meter: '∞%',
-  meterLbl: 'Vô cực và vượt ra ngoài',
-  surprise: 'Anh yêu em nhiều lắm! 💕\nCảm ơn em đã là người tuyệt vời nhất trong cuộc đời anh.\nEm là tất cả của anh. 🌹',
-  password: '0102'
-};
+    /* ══════════════════════════════════════
+       2. HÀM ĐỒNG BỘ FIREBASE
+    ══════════════════════════════════════ */
+    function showSaved() {
+        var el = document.getElementById('save-indicator');
+        if (el) {
+            el.classList.add('show');
+            clearTimeout(window._saveT);
+            window._saveT = setTimeout(function() { el.classList.remove('show'); }, 1800);
+        }
+    }
 
-/* ── global state ── */
-// Đặt giá trị mặc định lúc mới mở trang
-var S = Object.assign({}, FALLBACK);
-var photos = [];
-var songs  = [];
+    window.saveState = () => db.ref(STORE_KEY).set(window.S).then(showSaved);
+    window.savePhotos = () => db.ref(PHOTO_KEY).set(window.photos).then(showSaved);
+    window.saveSongs = () => db.ref(SONG_KEY).set(window.songs).then(showSaved);
 
-// Ẩn cảnh báo LocalStorage vì hiện tại bạn đã dùng hệ thống lưu trữ Cloud
-var storageWarning = document.getElementById('storage-warning');
-if (storageWarning) storageWarning.style.display = 'none';
+    // Tải dữ liệu ban đầu
+    db.ref(STORE_KEY).once('value', (s) => { if(s.exists()) window.S = Object.assign({}, FALLBACK, s.val()); render(); });
+    db.ref(PHOTO_KEY).once('value', (s) => { window.photos = s.val() || []; if(typeof renderPhotoAdminList === 'function') renderPhotoAdminList(); });
+    db.ref(SONG_KEY).once('value', (s) => { window.songs = s.val() || []; if(typeof renderSongAdminList === 'function') renderSongAdminList(); });
 
-// 3. Tải dữ liệu từ Firebase khi mở trang
-db.ref(STORE_KEY).once('value').then(function(snapshot) {
-  if(snapshot.exists()) S = Object.assign({}, FALLBACK, snapshot.val());
-});
+    /* ══════════════════════════════════════
+       3. TẤT CẢ CÁC HÀM UI (Dán các hàm bạn đã gửi vào đây)
+    ══════════════════════════════════════ */
+    // Dán toàn bộ: playPop, startTypewriter, initScrollReveal, unlockApp, 
+    // openScratch, handleEnvelopeClick, playTrack, render, initPetals, 
+    // toggleAdmin, saveAdmin... vào dưới này.
 
-db.ref(PHOTO_KEY).once('value').then(function(snapshot) {
-  if(snapshot.exists()) {
-    photos = snapshot.val() || [];
-    // Cập nhật lại giao diện số lượng ảnh nếu hàm updatePhotoBadge đã sẵn sàng
-    if (typeof updatePhotoBadge === "function") updatePhotoBadge();
-  }
-});
 
-db.ref(SONG_KEY).once('value').then(function(snapshot) {
-  if(snapshot.exists()) songs = snapshot.val() || [];
-});
-
-function showSaved() {
-  var el = document.getElementById('save-indicator');
-  if (!el) return;
-  el.classList.add('show');
-  clearTimeout(window._saveT);
-  window._saveT = setTimeout(function() { el.classList.remove('show'); }, 1800);
-}
-
-// 4. Các hàm lưu dữ liệu lên Firebase
-function saveState()  { 
-  db.ref(STORE_KEY).set(S).then(showSaved).catch(function(error) {
-    console.error("Lỗi lưu cấu hình:", error);
-  }); 
-}
-
-function savePhotos() { 
-  db.ref(PHOTO_KEY).set(photos).then(showSaved).catch(function(error) {
-    alert('Lỗi lưu ảnh lên Server. Kích thước file Base64 có thể quá lớn!');
-  }); 
-}
-
-function saveSongs()  { 
-  db.ref(SONG_KEY).set(songs).then(showSaved).catch(function(error) {
-    alert('Lỗi lưu nhạc lên Server. Kích thước file Base64 có thể quá lớn!');
-  }); 
-}
-
-/* ── global state ── */
-var S      = loadState();
-var photos = loadArr(PHOTO_KEY);
-var songs  = loadArr(SONG_KEY);
-
-if (!hasLS) document.getElementById('storage-warning').style.display = 'block';
-
-function showSaved() {
-  var el = document.getElementById('save-indicator');
-  if (!el) return;
-  el.classList.add('show');
-  clearTimeout(window._saveT);
-  window._saveT = setTimeout(function() { el.classList.remove('show'); }, 1800);
-}
-function saveState()  { if (lsSet(STORE_KEY, JSON.stringify(S)))  showSaved(); }
-function savePhotos() { if (!lsSet(PHOTO_KEY, JSON.stringify(photos))) alert('Ảnh quá lớn! Xoá bớt ảnh để tiết kiệm bộ nhớ.'); else showSaved(); }
-function saveSongs()  { if (!lsSet(SONG_KEY,  JSON.stringify(songs)))  alert('Nhạc quá lớn! Xoá bớt bài để tiết kiệm bộ nhớ.');  else showSaved(); }
 
 /* ══════════════════════════════════════
    SOUNDS
